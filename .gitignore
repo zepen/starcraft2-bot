@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 本地 vendored 依赖目录
+.pylibs/
+
+# 地图下载与解压产物
+*.zip
+maps/
+
+# 本地运行输出
+runs/
+*.log
+series_results.json

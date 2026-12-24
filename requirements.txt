@@ -1,0 +1,4 @@
+# python-sc2 (PyPI 包名 burnysc2) —— 测试版本 7.3.0
+burnysc2==7.3.0
+# 录像解析
+sc2reader==1.9.0

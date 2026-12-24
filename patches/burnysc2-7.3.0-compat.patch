@@ -1,0 +1,45 @@
+--- a/sc2/main.py
++++ b/sc2/main.py
+@@ -179,6 +179,10 @@
+                 if state.observation.observation.game_loop > requested_step:
+                     logger.debug("Skipped a step in realtime=True")
+                     previous_state_observation = state.observation
++                    # 游戏结束时 game_loop 会是 0xFFFFFFFF，+1 会超出 uint32 导致 ValueError，
++                    # 跳过这次额外观察，交给下面的 client._game_result 分支正常收尾（并保存录像）
++                    if state.observation.observation.game_loop >= 2**32 - 1:
++                        continue
+                     state = await client.observation(state.observation.observation.game_loop + 1)
+         else:
+             state = await client.observation()
+--- a/sc2/unit.py
++++ b/sc2/unit.py
+@@ -78,6 +78,20 @@
+         )
+ 
+ 
++def _lookup_ability(bot_object, ability_id):
++    """查技能数据。
++
++    游戏客户端可能比本库内置的技能表新（本站是 5.0.15.98370），
++    遇到未知 ability id 时返回一个最小占位对象，避免 KeyError 把整局对局打断。
++    """
++    ability = bot_object.game_data.abilities.get(ability_id)
++    if ability is None:
++        from types import SimpleNamespace
++
++        ability = SimpleNamespace(id=ability_id, exact_id=ability_id)
++    return ability
++
++
+ @dataclass
+ class UnitOrder:
+     ability: AbilityData  # TODO: Should this be AbilityId instead?
+@@ -92,7 +106,7 @@
+         elif proto.HasField("target_unit_tag"):
+             target = proto.target_unit_tag
+         return cls(
+-            ability=bot_object.game_data.abilities[proto.ability_id],
++            ability=_lookup_ability(bot_object, proto.ability_id),
+             target=target,
+             progress=proto.progress,
+         )

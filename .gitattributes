@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.SC2Replay binary
+*.png binary
+*.jpg binary
